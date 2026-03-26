@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Map Generator</title>
+  </head>
+  <body>
+    <div id="app" class="layout">
+      <aside class="sidebar" aria-label="Панель параметров">
+        <div class="sidebar-header">
+          <div class="sidebar-title">Генератор карты</div>
+          <button class="sidebar-toggle" type="button" aria-label="Свернуть панель">&lt;</button>
+        </div>
+        <div class="sidebar-section">
+          <div class="section-title">Параметры</div>
+          <div class="field">
+            <label for="seed-input">Seed</label>
+            <div class="seed-row">
+              <input
+                id="seed-input"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="random"
+              />
+              <button
+                id="seed-random-btn"
+                class="seed-random"
+                type="button"
+                aria-label="Сгенерировать seed"
+                title="Сгенерировать seed"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path
+                    d="M12 2 3 7v10l9 5 9-5V7l-9-5Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M3 7l9 5 9-5"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    d="M12 12v10"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="size-input">Размер карты</label>
+            <input id="size-input" type="number" value="256" min="128" max="10000" />
+          </div>
+          <div class="field">
+            <label for="world-type">Тип мира</label>
+            <select id="world-type">
+              <option value="archipelago">Архипелаг</option>
+              <option value="balanced" selected>Сбалансированный</option>
+              <option value="continental">Континентальный</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="water-pct">Вода (%)</label>
+            <input id="water-pct" type="number" value="35" min="5" max="80" />
+          </div>
+          <div class="field">
+            <label for="forest-pct">Леса (%)</label>
+            <input id="forest-pct" type="number" value="30" min="0" max="75" />
+          </div>
+          <div class="field">
+            <label for="mountain-pct">Горы (%)</label>
+            <input id="mountain-pct" type="number" value="18" min="0" max="55" />
+          </div>
+          <div class="field">
+            <label for="river-density">Реки / 50 тыс.</label>
+            <input id="river-density" type="number" value="2" min="0" max="12" />
+          </div>
+          <div class="field">
+            <label for="village-density">Деревни / 50 тыс.</label>
+            <input id="village-density" type="number" value="10" min="0" max="60" />
+          </div>
+          <div class="field">
+            <label for="town-density">Городки / 50 тыс.</label>
+            <input id="town-density" type="number" value="3" min="0" max="20" />
+          </div>
+          <div class="field">
+            <label for="city-density">Города / 50 тыс.</label>
+            <input id="city-density" type="number" value="1" min="0" max="8" />
+          </div>
+          <div class="field">
+            <label for="ruins-density">Руины / 50 тыс.</label>
+            <input id="ruins-density" type="number" value="4" min="0" max="25" />
+          </div>
+          <div class="field">
+            <label for="temperature-bias">Темп. смещение</label>
+            <input id="temperature-bias" type="number" value="0" min="-100" max="100" />
+          </div>
+          <div class="field">
+            <label for="humidity-pct">Влажность (%)</label>
+            <input id="humidity-pct" type="number" value="50" min="0" max="100" />
+          </div>
+          <div class="field">
+            <label for="road-links">Связей дорог</label>
+            <input id="road-links" type="number" value="2" min="1" max="4" />
+          </div>
+          <div class="field">
+            <label for="settlement-distance">Дистанция поселений</label>
+            <input id="settlement-distance" type="number" value="12" min="3" max="80" />
+          </div>
+          <div class="field">
+            <label for="ruins-distance">Дистанция руин</label>
+            <input id="ruins-distance" type="number" value="10" min="0" max="60" />
+          </div>
+        </div>
+        <div class="sidebar-section">
+          <div class="section-title">Действия</div>
+          <div class="button-row">
+            <button id="generate-btn" type="button">Генерировать</button>
+            <button id="cancel-btn" type="button">Отмена</button>
+          </div>
+          <div class="button-row">
+            <button id="save-btn" type="button">Сохранить</button>
+            <button id="load-btn" type="button">Загрузить</button>
+          </div>
+          <button id="restore-btn" type="button" class="full-width">Восстановить</button>
+        </div>
+        <div class="sidebar-section log-section">
+          <div class="section-title">Логи</div>
+          <div id="log-panel" class="log-panel"></div>
+        </div>
+      </aside>
+      <button id="sidebar-expand" class="sidebar-expand" type="button" aria-label="Развернуть панель">&gt;</button>
+      <main class="map-area">
+        <div id="pixi-container" class="pixi-container"></div>
+        <div id="tooltip" class="tooltip hidden"></div>
+      </main>
+      <div class="mini-panel" aria-label="Миникарта">
+        <canvas id="minimap" width="300" height="300"></canvas>
+        <div id="coord-readout" class="coord-readout">X: 0 Y: 0</div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
