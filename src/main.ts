@@ -32,10 +32,13 @@ async function bootstrap() {
   }
 
   const app = new PIXI.Application();
+  const deviceScale = Math.min(window.devicePixelRatio || 1, 2);
   await app.init({
     background: "#0f141a",
     resizeTo: mapArea,
-    antialias: true
+    antialias: true,
+    resolution: deviceScale,
+    autoDensity: true
   });
 
   const pixiContainer = document.getElementById("pixi-container");
