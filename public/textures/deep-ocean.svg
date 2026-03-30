@@ -1,0 +1,27 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a2644"/>
+      <stop offset="1" stop-color="#06142a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.2" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#1c3b5e" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#06142a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="waves" width="12" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 3 Q3 0 6 3 T12 3" fill="none" stroke="#2d5077" stroke-width="0.8" opacity="0.8"/>
+    </pattern>
+    <pattern id="shafts" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <rect width="4" height="14" fill="#0f2b4b" opacity="0.35"/>
+    </pattern>
+    <pattern id="speck" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.6" fill="#3d6a92" opacity="0.6"/>
+      <circle cx="4.5" cy="3.5" r="0.5" fill="#1b3655" opacity="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="64" height="32" fill="url(#g)"/>
+  <rect width="64" height="32" fill="url(#glow)" opacity="0.6"/>
+  <rect width="64" height="32" fill="url(#waves)" opacity="0.7"/>
+  <rect width="64" height="32" fill="url(#shafts)" opacity="0.25"/>
+  <rect width="64" height="32" fill="url(#speck)" opacity="0.35"/>
+</svg>

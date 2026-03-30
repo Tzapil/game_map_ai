@@ -1,0 +1,18 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#465645"/>
+      <stop offset="1" stop-color="#37463a"/>
+    </linearGradient>
+    <pattern id="pools" width="12" height="10" patternUnits="userSpaceOnUse">
+      <ellipse cx="3" cy="5" rx="2.2" ry="1.4" fill="#6e7f6a" opacity="0.6"/>
+      <ellipse cx="9" cy="3" rx="2" ry="1.2" fill="#2b362b" opacity="0.5"/>
+    </pattern>
+    <pattern id="reeds" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)">
+      <path d="M0 8 L0 2" stroke="#2d3a30" stroke-width="0.6" opacity="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="64" height="32" fill="url(#g)"/>
+  <rect width="64" height="32" fill="url(#pools)" opacity="0.8"/>
+  <rect width="64" height="32" fill="url(#reeds)" opacity="0.6"/>
+</svg>

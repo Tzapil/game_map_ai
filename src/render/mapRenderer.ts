@@ -10,6 +10,7 @@ import {
   tileIndex
 } from "../shared/types";
 import { screenToTile, tileToScreen } from "./iso";
+import type { TileTextureKey } from "./tileTextures";
 
 const TERRAIN_COLORS: Record<Terrain, number> = {
   [Terrain.DeepOcean]: 0x2b4b7c,
@@ -49,20 +50,31 @@ export class MapRenderer {
   private app: PIXI.Application;
   private container: PIXI.Container;
   private baseLayer: PIXI.Graphics;
+  private tileLayer: PIXI.Container;
   private transitionLayer: PIXI.Graphics;
   private overlayLayer: PIXI.Graphics;
   private selectionLayer: PIXI.Graphics;
+  private tileTextures: Map<TileTextureKey, PIXI.Texture> | null = null;
   private map: MapData | null = null;
   private selection: { x: number; y: number } | null = null;
+  private tileSprites: PIXI.Sprite[] = [];
+  private tileSpriteIndex = 0;
 
   constructor(app: PIXI.Application) {
     this.app = app;
     this.container = new PIXI.Container();
     this.baseLayer = new PIXI.Graphics();
+    this.tileLayer = new PIXI.Container();
     this.transitionLayer = new PIXI.Graphics();
     this.overlayLayer = new PIXI.Graphics();
     this.selectionLayer = new PIXI.Graphics();
-    this.container.addChild(this.baseLayer, this.transitionLayer, this.overlayLayer, this.selectionLayer);
+    this.container.addChild(
+      this.baseLayer,
+      this.tileLayer,
+      this.transitionLayer,
+      this.overlayLayer,
+      this.selectionLayer
+    );
     this.app.stage.addChild(this.container);
   }
 
@@ -73,6 +85,10 @@ export class MapRenderer {
 
   setSelection(tile: { x: number; y: number } | null) {
     this.selection = tile;
+  }
+
+  setTileTextures(textures: Map<TileTextureKey, PIXI.Texture>) {
+    this.tileTextures = textures;
   }
 
   setTransform(offsetX: number, offsetY: number, zoom: number) {
@@ -87,6 +103,7 @@ export class MapRenderer {
     this.transitionLayer.clear();
     this.overlayLayer.clear();
     this.selectionLayer.clear();
+    this.tileSpriteIndex = 0;
 
     const invScale = 1 / zoom;
     const corners = [
@@ -108,16 +125,27 @@ export class MapRenderer {
     maxX = Math.min(this.map.size - 1, maxX);
     maxY = Math.min(this.map.size - 1, maxY);
 
-    for (let y = minY; y <= maxY; y += 1) {
-      for (let x = minX; x <= maxX; x += 1) {
+    const minSum = minX + minY;
+    const maxSum = maxX + maxY;
+
+    for (let sum = minSum; sum <= maxSum; sum += 1) {
+      const startX = Math.max(minX, sum - maxY);
+      const endX = Math.min(maxX, sum - minY);
+      for (let x = startX; x <= endX; x += 1) {
+        const y = sum - x;
         const index = tileIndex(this.map.size, x, y);
         const terrain = this.map.terrain[index] as Terrain;
         const hydro = this.map.hydro[index] as Hydro;
         const overlay = this.map.overlay[index];
 
         const screen = tileToScreen(x, y);
-        const color = hydro === Hydro.Lake ? LAKE_COLOR : TERRAIN_COLORS[terrain];
-        this.drawDiamond(this.baseLayer, screen.x, screen.y, color);
+        const texture = this.getTileTexture(terrain, hydro);
+        if (texture) {
+          this.placeTileSprite(texture, screen.x, screen.y);
+        } else {
+          const color = hydro === Hydro.Lake ? LAKE_COLOR : TERRAIN_COLORS[terrain];
+          this.drawDiamond(this.baseLayer, screen.x, screen.y, color);
+        }
 
         const dominant = dominantNeighborTerrain(this.map, x, y, terrain);
         if (dominant !== terrain) {
@@ -176,6 +204,10 @@ export class MapRenderer {
         this.drawSelectionDiamond(this.selectionLayer, screen.x, screen.y, zoom);
       }
     }
+
+    for (let i = this.tileSpriteIndex; i < this.tileSprites.length; i += 1) {
+      this.tileSprites[i].visible = false;
+    }
   }
 
   clear() {
@@ -183,6 +215,9 @@ export class MapRenderer {
     this.transitionLayer.clear();
     this.overlayLayer.clear();
     this.selectionLayer.clear();
+    for (const sprite of this.tileSprites) {
+      sprite.visible = false;
+    }
   }
 
   private drawDiamond(graphics: PIXI.Graphics, x: number, y: number, color: number) {
@@ -193,6 +228,47 @@ export class MapRenderer {
     graphics.lineTo(x + TILE_WIDTH / 2, y + TILE_HEIGHT);
     graphics.closePath();
     graphics.endFill();
+  }
+
+  private drawTexturedDiamond(graphics: PIXI.Graphics, x: number, y: number, texture: PIXI.Texture) {
+    const matrix = new PIXI.Matrix();
+    matrix.translate(x, y);
+    graphics
+      .poly(
+        [
+          x,
+          y + TILE_HEIGHT / 2,
+          x + TILE_WIDTH / 2,
+          y,
+          x + TILE_WIDTH,
+          y + TILE_HEIGHT / 2,
+          x + TILE_WIDTH / 2,
+          y + TILE_HEIGHT
+        ],
+        true
+      )
+      .fill({ texture, matrix });
+  }
+
+  private placeTileSprite(texture: PIXI.Texture, x: number, y: number) {
+    const sprite = this.getTileSprite(texture);
+    sprite.position.set(x, y);
+  }
+
+  private getTileSprite(texture: PIXI.Texture): PIXI.Sprite {
+    let sprite: PIXI.Sprite;
+    if (this.tileSpriteIndex < this.tileSprites.length) {
+      sprite = this.tileSprites[this.tileSpriteIndex];
+    } else {
+      sprite = new PIXI.Sprite(texture);
+      sprite.anchor.set(0, 0);
+      this.tileSprites.push(sprite);
+      this.tileLayer.addChild(sprite);
+    }
+    this.tileSpriteIndex += 1;
+    sprite.texture = texture;
+    sprite.visible = true;
+    return sprite;
   }
 
   private drawSelectionDiamond(graphics: PIXI.Graphics, x: number, y: number, zoom: number) {
@@ -340,6 +416,12 @@ export class MapRenderer {
     graphics.lineTo(x - size, y);
     graphics.closePath();
     graphics.endFill();
+  }
+
+  private getTileTexture(terrain: Terrain, hydro: Hydro): PIXI.Texture | null {
+    if (!this.tileTextures) return null;
+    const key: TileTextureKey = hydro === Hydro.Lake ? "lake" : terrain;
+    return this.tileTextures.get(key) ?? null;
   }
 
   private getStrokeWidth(zoom: number): number {

@@ -1,0 +1,18 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f4f34"/>
+      <stop offset="1" stop-color="#243b29"/>
+    </linearGradient>
+    <pattern id="trees" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M5 1 L8 7 H2 Z" fill="#4b7a4f" opacity="0.8"/>
+      <rect x="4.2" y="7" width="1.6" height="2" fill="#20331f" opacity="0.9"/>
+    </pattern>
+    <pattern id="shadow" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(20)">
+      <rect width="5" height="12" fill="#1a2719" opacity="0.35"/>
+    </pattern>
+  </defs>
+  <rect width="64" height="32" fill="url(#g)"/>
+  <rect width="64" height="32" fill="url(#shadow)" opacity="0.4"/>
+  <rect width="64" height="32" fill="url(#trees)" opacity="0.85"/>
+</svg>

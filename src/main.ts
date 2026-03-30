@@ -1,6 +1,7 @@
 import "./style.css";
 import * as PIXI from "pixi.js";
 import { MapRenderer } from "./render/mapRenderer";
+import { loadTileTextures } from "./render/tileTextures";
 import { screenToTile, tileToScreen, mapScreenBounds } from "./render/iso";
 import { getUiElements } from "./ui/dom";
 import { appendLog, clearLogs, hideTooltip, showTooltip } from "./ui/ui";
@@ -47,7 +48,17 @@ async function bootstrap() {
   }
   pixiContainer.appendChild(app.canvas);
 
+  let tileTextures: Awaited<ReturnType<typeof loadTileTextures>> | null = null;
+  try {
+    tileTextures = await loadTileTextures();
+  } catch (error) {
+    console.warn("Failed to load tile textures:", error);
+  }
+
   const renderer = new MapRenderer(app);
+  if (tileTextures) {
+    renderer.setTileTextures(tileTextures);
+  }
 
   const worker = new Worker(new URL("./worker/generator.worker.ts", import.meta.url), {
     type: "module"

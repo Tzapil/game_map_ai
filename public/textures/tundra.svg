@@ -1,0 +1,18 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9aa6a0"/>
+      <stop offset="1" stop-color="#7f8b85"/>
+    </linearGradient>
+    <pattern id="cracks" width="16" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 8 L6 4 L12 7 L16 5" fill="none" stroke="#6b7570" stroke-width="0.9" opacity="0.55"/>
+    </pattern>
+    <pattern id="snow" width="10" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="0.7" fill="#dfe6ea" opacity="0.6"/>
+      <circle cx="7" cy="5" r="0.6" fill="#c7d0d6" opacity="0.5"/>
+    </pattern>
+  </defs>
+  <rect width="64" height="32" fill="url(#g)"/>
+  <rect width="64" height="32" fill="url(#cracks)" opacity="0.75"/>
+  <rect width="64" height="32" fill="url(#snow)" opacity="0.5"/>
+</svg>

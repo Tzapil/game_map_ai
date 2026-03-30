@@ -1,0 +1,18 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d8be78"/>
+      <stop offset="1" stop-color="#c59f58"/>
+    </linearGradient>
+    <pattern id="dunes" width="10" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-20)">
+      <path d="M0 3 L10 3" stroke="#b08847" stroke-width="0.9" opacity="0.6"/>
+    </pattern>
+    <pattern id="grain" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.6" fill="#b79254" opacity="0.5"/>
+      <circle cx="4.5" cy="3.5" r="0.6" fill="#8f6f3d" opacity="0.45"/>
+    </pattern>
+  </defs>
+  <rect width="64" height="32" fill="url(#g)"/>
+  <rect width="64" height="32" fill="url(#dunes)" opacity="0.75"/>
+  <rect width="64" height="32" fill="url(#grain)" opacity="0.45"/>
+</svg>
